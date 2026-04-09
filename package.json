@@ -1,0 +1,10 @@
+{
+  "name": "studbud",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline flashcard PWA for course notes.",
+  "scripts": {
+    "dev": "python3 -m http.server 4173",
+    "start": "python3 -m http.server 4173"
+  }
+}

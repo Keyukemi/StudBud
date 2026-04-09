@@ -1,0 +1,23 @@
+{
+  "name": "StudBud",
+  "short_name": "StudBud",
+  "description": "Create and study flashcards from class notes, even when you are offline.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6efe1",
+  "theme_color": "#16322f",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

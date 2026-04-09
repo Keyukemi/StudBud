@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#16322f" />
+    <meta
+      name="description"
+      content="Turn course notes into flashcards and study them offline from your phone."
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./assets/icon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+    <title>StudBud</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Pocket Study PWA</p>
+          <h1>StudBud</h1>
+          <p class="hero-copy">
+            Paste class notes, convert them into flashcards, and keep the whole
+            deck available offline on your phone.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button id="installButton" class="ghost-button" hidden>Install App</button>
+          <p id="syncStatus" class="status-pill">Ready for offline study</p>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">1. Organize</p>
+              <h2>Course Library</h2>
+            </div>
+            <p class="panel-copy">
+              Create a course, pick a unit, and optionally target one section
+              before importing notes.
+            </p>
+          </div>
+
+          <div class="stack">
+            <label class="field">
+              <span>Course</span>
+              <div class="selector" data-selector="course">
+                <button
+                  id="courseSelectorButton"
+                  class="selector-trigger"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="courseSelectorMenu"
+                >
+                  <span id="courseSelectorValue">Choose a course</span>
+                  <span class="selector-icon" aria-hidden="true">▾</span>
+                </button>
+                <div id="courseSelectorMenu" class="selector-menu" hidden></div>
+              </div>
+            </label>
+            <div class="inline-create">
+              <input id="courseInput" type="text" placeholder="Add a course" />
+              <button id="addCourseButton" class="primary-button">Add</button>
+            </div>
+
+            <label class="field">
+              <span>Unit</span>
+              <div class="selector" data-selector="unit">
+                <button
+                  id="unitSelectorButton"
+                  class="selector-trigger"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="unitSelectorMenu"
+                >
+                  <span id="unitSelectorValue">Choose a unit</span>
+                  <span class="selector-icon" aria-hidden="true">▾</span>
+                </button>
+                <div id="unitSelectorMenu" class="selector-menu" hidden></div>
+              </div>
+            </label>
+            <div class="inline-create">
+              <input id="unitInput" type="text" placeholder="Add a unit" />
+              <button id="addUnitButton" class="primary-button">Add</button>
+            </div>
+
+            <label class="field">
+              <span>Section</span>
+              <div class="selector" data-selector="section">
+                <button
+                  id="sectionSelectorButton"
+                  class="selector-trigger"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="sectionSelectorMenu"
+                >
+                  <span id="sectionSelectorValue">All sections in this unit</span>
+                  <span class="selector-icon" aria-hidden="true">▾</span>
+                </button>
+                <div id="sectionSelectorMenu" class="selector-menu" hidden></div>
+              </div>
+            </label>
+            <div class="inline-create">
+              <input
+                id="sectionInput"
+                type="text"
+                placeholder="Add a section (optional)"
+              />
+              <button id="addSectionButton" class="primary-button">Add</button>
+            </div>
+          </div>
+
+          <div class="summary-grid" id="librarySummary"></div>
+
+          <div class="danger-zone">
+            <div>
+              <p class="eyebrow">Delete Flashcards</p>
+              <p class="panel-copy">
+                Remove only the flashcards inside the selected course, unit, or
+                section. The course structure stays in place.
+              </p>
+            </div>
+            <div class="action-row">
+              <button id="deleteCourseCardsButton" class="danger-button">
+                Clear Course Cards
+              </button>
+              <button id="deleteUnitCardsButton" class="danger-button">
+                Clear Unit Cards
+              </button>
+              <button id="deleteSectionCardsButton" class="danger-button">
+                Clear Section Cards
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">2. Import</p>
+              <h2>Paste Notes</h2>
+            </div>
+            <p class="panel-copy">
+              Use your <code>Front:</code> / <code>Back:</code> format. Section
+              headers such as <code>Section 1:</code> will be split into separate
+              decks automatically, with the front treated as the question and the
+              back treated as the answer.
+            </p>
+          </div>
+
+          <label class="field">
+            <span>Flashcard Source</span>
+            <textarea
+              id="importInput"
+              rows="16"
+              placeholder="Paste lecture notes or question/answer pairs here..."
+            ></textarea>
+          </label>
+
+          <div class="action-row">
+            <button id="importButton" class="primary-button">Create Flashcards</button>
+            <button id="sampleButton" class="ghost-button">Load Sample</button>
+            <button id="clearButton" class="ghost-button">Clear Text</button>
+          </div>
+
+          <div id="importFeedback" class="feedback" aria-live="polite"></div>
+        </section>
+
+        <section class="panel study-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">3. Study</p>
+              <h2>Flashcard Review</h2>
+            </div>
+            <p class="panel-copy">
+              Review one section or everything in the selected course and unit.
+            </p>
+          </div>
+
+          <div class="study-toolbar">
+            <div class="study-meta">
+              <p id="deckCourse">No deck selected yet</p>
+              <p id="deckUnit"></p>
+              <p id="deckSection"></p>
+              <p id="deckCount">0 cards</p>
+            </div>
+            <div class="action-row compact">
+              <button id="shuffleButton" class="ghost-button">Shuffle</button>
+              <button id="resetButton" class="ghost-button">Restart</button>
+            </div>
+          </div>
+
+          <article
+            id="flashcard"
+            class="flashcard disabled"
+            tabindex="0"
+            aria-live="polite"
+            aria-label="Flashcard"
+          >
+            <div class="flashcard-face">
+              <p id="cardLabel" class="card-label">Question</p>
+              <h3 id="cardContent">Choose a deck and import some notes to begin.</h3>
+            </div>
+          </article>
+
+          <div class="study-footer">
+            <p id="cardMeta">Tap the card to flip it.</p>
+            <div class="action-row">
+              <button id="prevButton" class="ghost-button">Previous</button>
+              <button id="flipButton" class="primary-button">Flip Card</button>
+              <button id="nextButton" class="ghost-button">Next</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="summaryTemplate">
+      <article class="summary-card">
+        <p class="summary-value"></p>
+        <p class="summary-label"></p>
+      </article>
+    </template>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
